@@ -4,3 +4,6 @@
 [submodule "spacemacs/g4z3/ai-code-interface.el"]
 	path = spacemacs/g4z3/ai-code-interface.el
 	url = git@github.com:troismph/ai-code-interface.el.git
+[submodule "external/spacemacs"]
+	path = external/spacemacs
+	url = https://github.com/syl20bnr/spacemacs.git
