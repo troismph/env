@@ -1,5 +1,5 @@
 [Unit]
-Description=TrackPoint Keyboard II Smooth Scrolling
+Description=TrackPoint smooth scrolling (internal + external)
 After=systemd-udevd.service
 
 [Service]
@@ -8,9 +8,12 @@ ExecStart=/usr/local/bin/tp_scroll
 Restart=always
 RestartSec=1
 
-Environment=MODIFIER=capslock
+Environment=MODE=both
+Environment=MODIFIER=auto
 Environment=SCALE_X=1
 Environment=SCALE_Y=1
+Environment=WATCH=1
+Environment=POLL=2
 
 [Install]
 WantedBy=multi-user.target

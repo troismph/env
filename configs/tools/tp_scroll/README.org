@@ -1,14 +1,74 @@
-This tool creates a keyboard-trackpoint combined smooth scroll experience
+# tp_scroll
 
-1. make sure evsieve is installed globally
-   1. cargo install --git https://github.com/KarsMulder/evsieve
-   2. sudo install -m 755 ~/.cargo/bin/evsieve /usr/local/bin/evsieve
-2. install the script system wide
-   1. sudo install -m 755 tp_scroll.sh /usr/local/bin/tp_scroll
-3. run sudo tp_scroll
-4. to make it a service
-   1. sudo cp tp_scroll.service /etc/systemd/system/
-   2. sudo systemctl daemon-reload
-   3. sudo systemctl enabel --now tp_scroll.service
-5. to adjust sensitivity
-   1. adjust Environment=SCALE_X=1 and Environment=SCALE_Y=1
+Unified high-resolution TrackPoint scrolling for:
+
+- **Lenovo TrackPoint Keyboard II** (`17ef:60ee` / `17ef:60e1`)
+  The firmware turns middle-button + TrackPoint movement into ordinary wheel
+  events.  This tool uses **CapsLock + TrackPoint** and converts the motion to
+  `REL_WHEEL_HI_RES` / `REL_HWHEEL_HI_RES`.
+
+- **ThinkPad X1 Nano Gen 1 embedded TPPS/2 Elan TrackPoint**
+  The firmware emits only `REL_X` / `REL_Y`.  libinput's built-in button
+  scrolling adds a 200 ms delay and a 5-unit motion threshold before scrolling
+  starts.  This tool grabs the TrackPoint and uses
+  **middle button + TrackPoint** directly, so scrolling starts on the first
+  motion event.  Middle click is intentionally disabled in this mode.
+
+## Install
+
+1. Install `evsieve` globally:
+
+   ```sh
+   cargo install --git https://github.com/KarsMulder/evsieve
+   sudo install -m 755 ~/.cargo/bin/evsieve /usr/local/bin/evsieve
+   ```
+
+2. Install the script:
+
+   ```sh
+   sudo install -m 755 tp_scroll.sh /usr/local/bin/tp_scroll
+   ```
+
+3. Install the service:
+
+   ```sh
+   sudo install -m 644 tp_scroll.service /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now tp_scroll.service
+   ```
+
+## Configuration
+
+Environment variables can be set in `tp_scroll.service` or on the command line:
+
+| Variable | Values | Meaning |
+| --- | --- | --- |
+| `MODE` | `auto`, `both`, `external`, `internal` | `both` runs the external and internal mappings at the same time (the service default). `auto` picks one, preferring the external keyboard. |
+| `MODIFIER` | `auto`, `capslock`, `middle` | `auto` uses CapsLock for the external keyboard and middle button for the internal TrackPoint. |
+| `SCALE_X`, `SCALE_Y` | numbers | Scroll sensitivity; `1` is one hi-res unit per raw TrackPoint unit. |
+| `WATCH` | `1` / `0` | In `auto` internal mode, switch to the external keyboard when it appears. Ignored by `both`, which runs both concurrently. |
+| `POLL` | seconds | How often to check for the external keyboard when `WATCH=1`. |
+
+Examples:
+
+```sh
+sudo tp_scroll
+sudo MODE=both tp_scroll
+sudo MODE=internal MODIFIER=middle tp_scroll
+sudo MODE=external MODIFIER=capslock tp_scroll
+sudo SCALE_X=2 SCALE_Y=2 tp_scroll
+```
+
+## Notes
+
+- In internal middle-button mode the keyboard is not grabbed at all; only the
+  TrackPoint is.
+- The middle button is a pure scroll modifier on the internal TrackPoint.  Use
+  `MODIFIER=capslock` if you need middle click, at the cost of using CapsLock
+  as the modifier.
+- With `MODE=both` the external and internal mappings run as two independent
+  supervisors.  Plugging or unplugging the external keyboard only starts or
+  stops the external instance; the internal one keeps working.  With
+  `MODE=auto`, `WATCH=1` switches between the two instead.
+- The old `xinput` / `disable_middle_button` workaround is no longer needed for
+  the internal TrackPoint.
