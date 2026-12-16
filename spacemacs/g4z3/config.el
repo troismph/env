@@ -15,12 +15,6 @@
         "-o ControlMaster=auto -o ControlPath='~/.ssh/sockets/tramp-%%r@%%h:%%p' -o ControlPersist=3600")
   )
 
-;; (add-hook 'python-mode-hook
-;;           (lambda ()
-;;             (setq importmagic-python-interpreter
-;;                   (concat pyvenv-virtual-env "/bin/python"))))
-;; (add-hook 'python-mode-hook 'importmagic-mode)
-
 ;; ensure that elot defaults to pyright for python-mode
 (with-eval-after-load 'eglot
   (add-to-list 'eglot-server-programs

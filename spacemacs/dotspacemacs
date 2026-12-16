@@ -41,6 +41,8 @@ This function should only modify configuration layer settings."
      yaml
      dap
      (python :variables python-backend 'lsp
+             python-enable-importmagic t
+             importmagic-python-interpreter "python3"
              python-auto-set-local-pyvenv-virtualenv nil  ;; don't auto-activate any venv
              python-auto-set-local-pyenv-version nil  ;; don't auto-activate any venv
              python-sort-imports-on-save t
