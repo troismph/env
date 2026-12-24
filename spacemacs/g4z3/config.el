@@ -342,3 +342,6 @@
 
 ;; 如果你还想阻止 mouse-2 在 key-translation-map 里的任何转换
 (define-key key-translation-map [mouse-2] #'ignore)
+
+;; avoid (possible) white space when maximized
+(setq frame-resize-pixelwise t)
