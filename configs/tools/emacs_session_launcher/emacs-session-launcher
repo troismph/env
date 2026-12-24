@@ -40,19 +40,31 @@ if {[llength $sessions] == 0} {
 }
 
 wm title . "Emacs — choose daemon"
-wm minsize . 440 220
-wm geometry . 540x300
+# Tk 8.6 scales the font but keeps a fixed default Treeview row height.
+set treeFont [ttk::style lookup Treeview -font]
+if {$treeFont eq ""} {set treeFont TkDefaultFont}
+set lineHeight [font metrics $treeFont -linespace]
+ttk::style configure Treeview -rowheight [expr {round(1.2 * $lineHeight)}]
+wm minsize . [winfo pixels . 330p] [winfo pixels . 165p]
 
-ttk::frame .body -padding 12
+ttk::frame .body -padding 9p
 pack .body -fill both -expand 1
 ttk::label .body.label -text "Choose an Emacs daemon:"
-pack .body.label -anchor w -pady {0 8}
+pack .body.label -anchor w -pady {0 6p}
 ttk::treeview .body.list -columns {service} -show {tree headings} \
     -selectmode browse -height 7
 .body.list heading #0 -text "Session"
 .body.list heading service -text "Systemd service"
-.body.list column #0 -width 150 -stretch 0
-.body.list column service -width 330
+# Let Tk size the window from the columns and seven rows.
+set sessionWidth [winfo pixels . 112p]
+set serviceWidth [winfo pixels . 248p]
+foreach session $sessions {
+    lassign $session label socket unit
+    set sessionWidth [expr {max($sessionWidth, [font measure $treeFont $label] + $lineHeight)}]
+    set serviceWidth [expr {max($serviceWidth, [font measure $treeFont $unit] + $lineHeight)}]
+}
+.body.list column #0 -width $sessionWidth -stretch 0
+.body.list column service -width $serviceWidth
 pack .body.list -fill both -expand 1
 set index 0
 foreach session $sessions {
@@ -64,10 +76,10 @@ foreach session $sessions {
 .body.list focus 0
 
 ttk::frame .body.buttons
-pack .body.buttons -fill x -pady {12 0}
+pack .body.buttons -fill x -pady {9p 0}
 ttk::button .body.buttons.cancel -text "Cancel" -command {exit 0}
 ttk::button .body.buttons.open -text "Open frame" -command connect
-pack .body.buttons.open .body.buttons.cancel -side right -padx 4
+pack .body.buttons.open .body.buttons.cancel -side right -padx 3p
 
 proc connect {} {
     global sessions env clientOutput
