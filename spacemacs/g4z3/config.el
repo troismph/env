@@ -190,8 +190,10 @@
   )
 
 (with-eval-after-load 'dap-hydra
-  (defhydra+ dap-hydra (:color pink :hint nil :foreign-keys run)
-    ("sr" dap-ui-repl "repl" :exit (dap-hydra/nil))))
+  ;; defhydra+ reads the original hydra at macro-expansion time.
+  ;; Defer expansion as well as evaluation until dap-hydra is loaded.
+  (eval '(defhydra+ dap-hydra (:color pink :hint nil :foreign-keys run)
+           ("sr" dap-ui-repl "repl" :exit (dap-hydra/nil)))))
 
 ;; copilot settings
 ;; (with-eval-after-load 'company

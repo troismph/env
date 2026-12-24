@@ -75,6 +75,7 @@
     agent-shell-math-renderer
     with-venv
     python-docstring
+    lazy-ruff
     minimail
     async  ;; required by agent-via-email
     (agent-via-email
@@ -374,6 +375,13 @@ Each entry is either:
 (defun g4z3/init-python-docstring ()
   (use-package python-docstring)
   )
+
+(defun g4z3/init-lazy-ruff ()
+  (use-package lazy-ruff
+    :commands (lazy-ruff-mode lazy-ruff-global-mode)
+    ;; Format/fix the region, Python Org source block, or Python buffer.
+    ;; Ruff must be available on PATH; enable lazy-ruff-mode for save hooks.
+    :bind (("C-c f" . lazy-ruff-lint-format-dwim))))
 
 (defun g4z3/init-minimail ()
   (use-package minimail
