@@ -15,14 +15,8 @@
         "-o ControlMaster=auto -o ControlPath='~/.ssh/sockets/tramp-%%r@%%h:%%p' -o ControlPersist=3600")
   )
 
-;; ensure that elot defaults to pyright for python-mode
-(with-eval-after-load 'eglot
-  (add-to-list 'eglot-server-programs
-               '(python-mode . ("pyright-langserver" "--stdio"))
-               nil)  ; `nil` ensures prepending instead of appending
-  (add-hook 'c++-mode-hook 'eglot-ensure)
-  (add-hook 'python-mode-hook 'eglot-ensure)
-  )
+;; Python and C++ use lsp-mode (see dotspacemacs); do not auto-start eglot
+;; from major-mode hooks, or it will run alongside lsp-mode if eglot is loaded.
 
 (add-hook 'c++-mode-hook 'google-set-c-style)
 
