@@ -7,3 +7,4 @@
 [submodule "external/spacemacs"]
 	path = external/spacemacs
 	url = https://github.com/syl20bnr/spacemacs.git
+	ignore = untracked
