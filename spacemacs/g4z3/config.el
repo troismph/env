@@ -294,6 +294,11 @@
 ;; (setq server-kill-new-buffers nil)
 
 ;; magit config
+;; Respect each repository's submodule ignore settings.
+(with-eval-after-load 'magit-status
+  (put 'magit-status-mode 'magit-diff-default-arguments
+       '("--no-ext-diff")))
+
 (with-eval-after-load 'magit
   (magit-add-section-hook 'magit-status-sections-hook
                           'magit-insert-modules
