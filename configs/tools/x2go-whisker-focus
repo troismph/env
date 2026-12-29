@@ -1,0 +1,68 @@
+#!/usr/bin/python3
+import ctypes as c
+import re
+import subprocess
+import gi
+
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GdkX11
+
+display = Gdk.Display.get_default()
+# X2Go creates the session marker and forwarded windows on one X connection.
+class Client(c.Structure):
+    _fields_ = [("base", c.c_ulong), ("mask", c.c_ulong)]
+
+
+x11 = c.CDLL("libX11.so.6")
+xres = c.CDLL("libXRes.so.1")
+x11.XOpenDisplay.restype = c.c_void_p
+conn = c.c_void_p(x11.XOpenDisplay(None))
+if not conn:
+    raise SystemExit(1)
+
+
+def is_x2go(xid):
+    children = subprocess.check_output(["xwininfo", "-root", "-children"],
+                                       text=True, errors="replace")
+    agents = [int(m, 16) for m in re.findall(
+        r'^\s*(0x[0-9a-fA-F]+) .*: \("X2GoAgent" "X2GoAgent"\)', children, re.M)]
+    clients = c.POINTER(Client)()
+    count = c.c_int()
+    if not agents or not xres.XResQueryClients(conn, c.byref(count), c.byref(clients)):
+        return False
+    try:
+        for i in range(count.value):
+            base, mask = clients[i].base, clients[i].mask
+            if xid & ~mask == base:
+                return any(agent & ~mask == base for agent in agents)
+        return False
+    finally:
+        x11.XFree(clients)
+
+
+previous = None
+with subprocess.Popen(["xprop", "-root", "-spy", "_NET_CLIENT_LIST"],
+                      stdout=subprocess.PIPE, text=True) as watch:
+    for line in watch.stdout:
+        current = set(re.findall(r"0x[0-9a-fA-F]+", line))
+        added = current - previous if previous is not None else set()
+        previous = current
+        for xid in added:
+            props = subprocess.run(
+                ["xprop", "-id", xid, "_NET_WM_NAME",
+                 "WM_CLASS", "_NET_WM_WINDOW_TYPE"],
+                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+                errors="replace").stdout.splitlines()
+            if props != [
+                '_NET_WM_NAME(UTF8_STRING) = "Whisker Menu"',
+                'WM_CLASS(STRING) = "wrapper-2.0", "Wrapper-2.0"',
+                '_NET_WM_WINDOW_TYPE(ATOM) = _NET_WM_WINDOW_TYPE_MENU'
+            ] or not is_x2go(int(xid, 16)):
+                continue
+            display.error_trap_push()
+            window = GdkX11.X11Window.foreign_new_for_display(display, int(xid, 16))
+            if window and window.is_viewable():
+                window.focus(Gdk.CURRENT_TIME)
+            display.sync()
+            display.error_trap_pop_ignored()
+    raise SystemExit(1)

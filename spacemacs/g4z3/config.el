@@ -261,6 +261,8 @@
 
 (push "~/src/env/spacemacs/g4z3" load-path)
 (require 'thing-edit)
+(autoload 'g4z3/dap-remote-attach "g4z3-dap-remote"
+  "Attach dap-mode to a remote debugpy server over SSH." t)
 
 ;; navigation key bindings
 (global-set-key (kbd "C-S-p") 'scroll-down-line)
